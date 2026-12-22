@@ -162,8 +162,60 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3. PERSONALIZED TRIP PLANNING FEATURE SECTION */}
-      <section className="sm-feature-split">
+      {/* 3. BRAND INTRODUCTION (Staggered Dual Photo Layout) */}
+      <section className="sm-section">
+        <div className="container">
+          <div className="row align-items-center g-5">
+            <div className="col-lg-6">
+              <span className="sm-eyebrow">{t('Sawahel Masr • سواحل مصر', 'سواحل مصر • وكالة مستقلة')}</span>
+              <h2 className="sm-section-title" style={{ color: 'var(--color-primary)' }}>
+                {t(
+                  'Where Egypt’s Coasts, Nile & Heritage Meet Quiet Luxury',
+                  'حيث تلتقي سواحل مصر ونيلها الخالد بالهدوء والفخامة'
+                )}
+              </h2>
+              <p className="sm-section-lead mb-4">
+                {pick(data?.settings || settings, 'aboutStory') ||
+                  t(
+                    'Sawahel Masr crafts bespoke journeys across Cairo, Luxor, Aswan, Alexandria, Siwa Oasis, and the Red Sea—pairing local insight with timeless calm.',
+                    'تصمم سواحل مصر رحلات متكاملة عبر القاهرة والأقصر وأسوان والإسكندرية وسيوة والبحر الأحمر برؤية محلية أصيلة.'
+                  )}
+              </p>
+              <div className="d-flex flex-wrap gap-3">
+                <Link to="/about" className="btn-sm-primary">
+                  {t('Our Story', 'قصتنا')}
+                </Link>
+                <Link to="/plan-your-trip" className="btn-sm-outline">
+                  {t('Start Planning', 'ابدأ التخطيط')}
+                </Link>
+              </div>
+            </div>
+            <div className="col-lg-6">
+              <div className="row g-3">
+                <div className="col-7">
+                  <img
+                    src="https://images.unsplash.com/photo-1562679299-266edbefd6d7?auto=format&fit=crop&w=900&q=80"
+                    alt="Nile River Cruise"
+                    className="w-100 rounded-4 object-fit-cover"
+                    style={{ height: 350 }}
+                  />
+                </div>
+                <div className="col-5 pt-5">
+                  <img
+                    src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=700&q=80"
+                    alt="Red Sea Coast Egypt"
+                    className="w-100 rounded-4 object-fit-cover"
+                    style={{ height: 300 }}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3b. PERSONALIZED TRIP PLANNING FEATURE SECTION */}
+      <section className="sm-feature-split" style={{ backgroundColor: 'var(--color-background)' }}>
         <div className="container">
           <div className="row align-items-center g-5">
             <div className="col-lg-6">
