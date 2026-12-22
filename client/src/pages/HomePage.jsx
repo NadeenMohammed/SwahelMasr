@@ -165,15 +165,16 @@ export default function HomePage() {
           ))}
           <div className="sm-hero-mist-fade" aria-hidden="true" />
 
-          {/* Circular Egypt Flag Badge */}
-          <div className="sm-hero-flag-ring" aria-label="Egypt">
-            <svg width="100%" height="100%" viewBox="0 0 60 60" className="rounded-circle" xmlns="http://www.w3.org/2000/svg">
-              <rect x="0" y="0" width="60" height="20" fill="#CE1126" />
-              <rect x="0" y="20" width="60" height="20" fill="#FFFFFF" />
-              <rect x="0" y="40" width="60" height="20" fill="#111111" />
-              <path d="M27 25H33L31.5 34H28.5L27 25Z" fill="#C6A15B" />
-              <circle cx="30" cy="24" r="2.2" fill="#C6A15B" />
-            </svg>
+          {/* Animated Globe with Orbiting Airplane */}
+          <div className="sm-hero-globe-badge" aria-label="Sawahel Masr global travel">
+            <div className="sm-hero-globe-core">
+              <img src={globe3d} alt="" />
+            </div>
+            <div className="sm-hero-orbit-ring" aria-hidden="true">
+              <span className="sm-hero-orbit-plane">
+                <i className="bi bi-airplane-fill" />
+              </span>
+            </div>
           </div>
 
           <div className="sm-hero-pop-label">

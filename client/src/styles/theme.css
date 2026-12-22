@@ -461,19 +461,82 @@ html[dir='rtl'] .sm-eyebrow {
   );
 }
 
-.sm-hero-flag-ring {
+.sm-hero-globe-badge {
   position: relative;
   z-index: 2;
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.88);
-  padding: 6px;
-  box-shadow: 0 12px 30px rgba(16, 42, 67, 0.2);
+  width: 92px;
+  height: 92px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.35rem;
+}
+
+.sm-hero-globe-core {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10px 26px rgba(16, 42, 67, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sm-hero-globe-core img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: smGlobeSpin 16s linear infinite;
+}
+
+.sm-hero-orbit-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(217, 188, 130, 0.85);
+  animation: smPlaneOrbit 6.5s linear infinite;
+  pointer-events: none;
+}
+
+.sm-hero-orbit-plane {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%) rotate(90deg);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-gold);
+  color: var(--color-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  box-shadow: 0 4px 12px rgba(16, 42, 67, 0.35);
+}
+
+@keyframes smPlaneOrbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes smGlobeSpin {
+  0% {
+    transform: rotate(0deg) scale(1.06);
+  }
+  50% {
+    transform: rotate(12deg) scale(1.1);
+  }
+  100% {
+    transform: rotate(0deg) scale(1.06);
+  }
 }
 
 .sm-hero-pop-label {
@@ -607,10 +670,14 @@ html[dir='rtl'] .sm-hero-mist-title {
     min-height: 360px;
     padding: 2.75rem 0.75rem 1.4rem;
   }
-  .sm-hero-flag-ring {
-    width: 58px;
-    height: 58px;
+  .sm-hero-globe-badge {
+    width: 74px;
+    height: 74px;
     margin-bottom: 1rem;
+  }
+  .sm-hero-globe-core {
+    width: 48px;
+    height: 48px;
   }
   .sm-hero-trio {
     gap: 0.65rem;
