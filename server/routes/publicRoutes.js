@@ -9,6 +9,7 @@ import {
   getDestinations,
   getFaqs,
   getHomeData,
+  getMediaById,
   getSettings,
   getTourBySlug,
   getTours,
@@ -21,6 +22,8 @@ import { bookingLimiter, contactLimiter } from '../middleware/rateLimit.js';
 
 const router = Router();
 
+router.get('/health', (_req, res) => res.json({ status: 'ok' }));
+router.get('/media/:id', getMediaById);
 router.get('/settings', getSettings);
 router.get('/home', getHomeData);
 router.get('/destinations', getDestinations);

@@ -608,3 +608,21 @@ export async function getBlogPostBySlug(req, res, next) {
     return next(err);
   }
 }
+
+export async function getMediaById(req, res, next) {
+  try {
+    const media = await prisma.uploadedImage.findUnique({
+      where: { id: req.params.id },
+      select: { mimeType: true, data: true, filename: true },
+    });
+    if (!media) {
+      return res.status(404).json({ error: 'Image not found.' });
+    }
+    res.setHeader('Content-Type', media.mimeType || 'image/jpeg');
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    return res.send(Buffer.from(media.data));
+  } catch (err) {
+    return next(err);
+  }
+}

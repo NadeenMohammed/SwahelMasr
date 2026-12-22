@@ -770,7 +770,8 @@ export async function uploadImage(req, res, next) {
     const folder = ['tours', 'destinations', 'blog', 'branding'].includes(req.body?.folder)
       ? req.body.folder
       : 'tours';
-    const baseUrl = `${req.protocol}://${req.get('host')}`;
+    const proto = (req.headers['x-forwarded-proto'] || req.protocol || 'https').toString().split(',')[0].trim();
+    const baseUrl = `${proto}://${req.get('host')}`;
     const result = await uploadImageToBlob(req.file, folder, baseUrl);
     return res.status(201).json(result);
   } catch (err) {

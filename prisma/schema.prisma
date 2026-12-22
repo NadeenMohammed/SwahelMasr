@@ -354,3 +354,15 @@ model WebsiteSettings {
   copyrightAr         String   @default("© 2026 سواحل مصر. جميع الحقوق محفوظة.")
   updatedAt           DateTime @updatedAt
 }
+
+model UploadedImage {
+  id        String   @id @default(cuid())
+  filename  String
+  folder    String   @default("tours")
+  mimeType  String
+  size      Int
+  data      Bytes    @db.LongBlob
+  createdAt DateTime @default(now())
+
+  @@index([folder])
+}
