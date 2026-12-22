@@ -11,6 +11,12 @@ export default function ImageUploader({ value, onChange, folder = 'tours', label
     const file = e.target.files?.[0];
     if (!file) return;
 
+    if (file.size > 4 * 1024 * 1024) {
+      notify('Image must be 4MB or smaller.', 'error');
+      if (inputRef.current) inputRef.current.value = '';
+      return;
+    }
+
     const formData = new FormData();
     formData.append('image', file);
     formData.append('folder', folder);
@@ -19,7 +25,7 @@ export default function ImageUploader({ value, onChange, folder = 'tours', label
     try {
       const res = await api.upload('/admin/uploads', formData);
       onChange(res.url);
-      notify('Image uploaded to cloud storage.', 'success');
+      notify('Image uploaded successfully.', 'success');
     } catch (err) {
       notify(err.message, 'error');
     } finally {

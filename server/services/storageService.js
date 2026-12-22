@@ -16,7 +16,7 @@ const ALLOWED_MIME_TYPES = new Set([
   'image/avif',
 ]);
 
-export const MAX_UPLOAD_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
+export const MAX_UPLOAD_SIZE_BYTES = 4 * 1024 * 1024; // 4MB (safe for Vercel 4.5MB request limit)
 
 export function validateImageFile(file) {
   if (!file) {
@@ -30,7 +30,7 @@ export function validateImageFile(file) {
     throw err;
   }
   if (file.size > MAX_UPLOAD_SIZE_BYTES) {
-    const err = new Error('File size exceeds the 5MB limit.');
+    const err = new Error('File size exceeds the 4MB limit for uploads.');
     err.status = 400;
     throw err;
   }
@@ -47,35 +47,51 @@ export async function uploadImageToBlob(file, folder = 'tours', publicBaseUrl = 
 
   // Production / Cloud path: Vercel Blob
   if (process.env.BLOB_READ_WRITE_TOKEN) {
-    const blob = await put(relativeKey, file.buffer, {
-      access: 'public',
-      contentType: file.mimetype,
-      token: process.env.BLOB_READ_WRITE_TOKEN,
-    });
+    try {
+      const blob = await put(relativeKey, file.buffer, {
+        access: 'public',
+        contentType: file.mimetype,
+        token: process.env.BLOB_READ_WRITE_TOKEN.trim(),
+      });
 
-    return {
-      url: blob.url,
-      pathname: blob.pathname,
-      contentType: file.mimetype,
-      size: file.size,
-      storage: 'vercel-blob',
-    };
+      return {
+        url: blob.url,
+        pathname: blob.pathname,
+        contentType: file.mimetype,
+        size: file.size,
+        storage: 'vercel-blob',
+      };
+    } catch (blobErr) {
+      console.error('[Storage Service] Vercel Blob upload failed:', blobErr);
+      const err = new Error(`Cloud upload failed: ${blobErr?.message || 'Check BLOB_READ_WRITE_TOKEN in Vercel.'}`);
+      err.status = 502;
+      throw err;
+    }
   }
 
   // On Vercel serverless without token, refuse ephemeral filesystem writes
   if (process.env.VERCEL === '1') {
     const err = new Error(
-      'Cloud storage is not configured on Vercel. Set BLOB_READ_WRITE_TOKEN in Vercel Environment Variables.'
+      'Cloud storage is not configured on Vercel. Set BLOB_READ_WRITE_TOKEN in Vercel Environment Variables and redeploy.'
     );
     err.status = 503;
     throw err;
   }
 
   // Local development fallback: save safely under sawahel-masr/uploads/
-  const targetDir = path.join(LOCAL_UPLOADS_DIR, safeFolder);
-  fs.mkdirSync(targetDir, { recursive: true });
-  const targetPath = path.join(targetDir, filename);
-  fs.writeFileSync(targetPath, file.buffer);
+  try {
+    const targetDir = path.join(LOCAL_UPLOADS_DIR, safeFolder);
+    fs.mkdirSync(targetDir, { recursive: true });
+    const targetPath = path.join(targetDir, filename);
+    fs.writeFileSync(targetPath, file.buffer);
+  } catch (fsErr) {
+    console.error('[Storage Service] Local upload failed:', fsErr);
+    const err = new Error(
+      'Local upload storage is unavailable. Configure BLOB_READ_WRITE_TOKEN or paste a hosted image URL.'
+    );
+    err.status = 503;
+    throw err;
+  }
 
   const base = publicBaseUrl || `http://localhost:${process.env.PORT || 5000}`;
   return {
