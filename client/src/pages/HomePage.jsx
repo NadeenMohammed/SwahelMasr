@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { api, FALLBACK_IMAGE } from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
 import { useSiteSettings } from '../context/SiteSettingsContext';
@@ -9,6 +9,7 @@ import globe3d from '../assets/globe-3d.jpg';
 import { LoadingState, SeoHead } from '../components/UiStates';
 
 export default function HomePage() {
+  const navigate = useNavigate();
   const { isAr, t, pick, lang } = useLanguage();
   const { settings } = useSiteSettings();
   const { notify } = useToast();
@@ -20,6 +21,17 @@ export default function HomePage() {
   const [dbOffline, setDbOffline] = useState(false);
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [submittingNews, setSubmittingNews] = useState(false);
+  const [heroDest, setHeroDest] = useState('');
+  const [heroCat, setHeroCat] = useState('');
+
+  const handleHeroSearch = (e) => {
+    e.preventDefault();
+    const params = new URLSearchParams();
+    if (heroDest) params.set('destination', heroDest);
+    if (heroCat) params.set('category', heroCat);
+    const qs = params.toString();
+    navigate(qs ? `/tours?${qs}` : '/tours');
+  };
 
   const loadHome = async () => {
     setLoading(true);
@@ -120,7 +132,7 @@ export default function HomePage() {
         description={isAr ? settings.seoDescAr : settings.seoDescEn}
       />
 
-      {/* 1. INSET ROUNDED ARCHITECTURAL HERO */}
+      {/* 1. REDESIGNED EDITORIAL HERO WITH LIVE TRIP SEARCH BAR */}
       <section className="sm-hero-frame">
         <div className="sm-hero-card">
           <img
@@ -129,22 +141,115 @@ export default function HomePage() {
             className="sm-hero-bg"
           />
           <div className="sm-hero-overlay" />
-          <div className="sm-hero-centered">
-            <h1 className="sm-hero-title">
-              {pick(data?.settings || settings, 'heroTitle') ||
-                t(
-                  "Designing Egypt's most exceptional journeys",
-                  'نصمم أروع الرحلات الاستثنائية في مصر'
-                )}
-            </h1>
-            <div className="d-flex flex-wrap gap-2 justify-content-center mt-4">
-              <Link to="/tours" className="btn-sm-white-pill px-4 py-2">
-                {t('Explore Journeys', 'استكشف الرحلات')}
-              </Link>
-              <Link to="/destinations" className="btn-sm-outline-light px-4 py-2">
-                {t('Destinations', 'الوجهات')}
-              </Link>
+
+          <div className="sm-hero-inner">
+            <div className="row align-items-end g-4">
+              <div className="col-lg-8">
+                <span className="sm-hero-eyebrow">
+                  {t('Sawahel Masr • Egypt', 'سواحل مصر • وكالة سفر مستقلة')}
+                </span>
+
+                <h1 className="sm-hero-title">
+                  {pick(data?.settings || settings, 'heroTitle') ||
+                    t(
+                      "Designing Egypt's most exceptional journeys",
+                      'نصمم أروع الرحلات الاستثنائية في مصر'
+                    )}
+                </h1>
+
+                <p className="sm-hero-lead">
+                  {pick(data?.settings || settings, 'heroSubtitle') ||
+                    t(
+                      'From Mediterranean shores and Red Sea coral reefs to timeless Nile temples and serene desert oases — crafted with quiet luxury.',
+                      'من سواحل المتوسط والبحر الأحمر الفيروزية إلى معابد النيل الخالدة وواحات الصحراء الهادئة.'
+                    )}
+                </p>
+
+                <div className="d-flex flex-wrap gap-3">
+                  <Link to="/tours" className="btn-sm-gold px-4 py-2">
+                    <span>{t('Explore Journeys', 'استكشف الرحلات')}</span>
+                    <i className={`bi ${isAr ? 'bi-arrow-left' : 'bi-arrow-right'}`} />
+                  </Link>
+                  <Link to="/plan-your-trip" className="btn-sm-outline-light px-4 py-2">
+                    {t('Plan Your Trip', 'خطط لرحلتك')}
+                  </Link>
+                </div>
+              </div>
+
+              {data?.counts && (
+                <div className="col-lg-4 d-none d-lg-flex justify-content-end">
+                  <div
+                    className="rounded-4 px-4 py-3 d-flex gap-4 text-center"
+                    style={{
+                      backgroundColor: 'rgba(16, 42, 67, 0.56)',
+                      backdropFilter: 'blur(10px)',
+                      border: '1px solid rgba(217, 188, 130, 0.28)',
+                    }}
+                  >
+                    <div>
+                      <div className="h3 text-white mb-0 font-display">{data.counts.tours}+</div>
+                      <div style={{ fontSize: '0.7rem', color: 'var(--color-gold-light)' }}>{t('Tours', 'رحلة')}</div>
+                    </div>
+                    <div style={{ width: 1, background: 'rgba(255,255,255,0.18)' }} />
+                    <div>
+                      <div className="h3 text-white mb-0 font-display">{data.counts.destinations}</div>
+                      <div style={{ fontSize: '0.7rem', color: 'var(--color-gold-light)' }}>{t('Regions', 'وجهة')}</div>
+                    </div>
+                    <div style={{ width: 1, background: 'rgba(255,255,255,0.18)' }} />
+                    <div>
+                      <div className="h3 text-white mb-0 font-display">{data.counts.categories}</div>
+                      <div style={{ fontSize: '0.7rem', color: 'var(--color-gold-light)' }}>{t('Styles', 'نمط')}</div>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
+
+            {/* Live Quick Trip Search Bar */}
+            <form onSubmit={handleHeroSearch} className="sm-hero-search-bar">
+              <div className="row g-2 align-items-center">
+                <div className="col-lg-4 sm-hero-search-divider">
+                  <span className="sm-hero-search-label">
+                    <i className="bi bi-geo-alt me-1 ms-1" style={{ color: 'var(--color-gold)' }} />
+                    {t('Destination', 'الوجهة')}
+                  </span>
+                  <select
+                    className="form-select"
+                    value={heroDest}
+                    onChange={(e) => setHeroDest(e.target.value)}
+                  >
+                    <option value="">{t('All Egypt Destinations', 'جميع وجهات مصر')}</option>
+                    {(data?.featuredDestinations || []).map((d) => (
+                      <option key={d.id} value={d.slug}>{pick(d, 'name')}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="col-lg-5 sm-hero-search-divider">
+                  <span className="sm-hero-search-label">
+                    <i className="bi bi-compass me-1 ms-1" style={{ color: 'var(--color-gold)' }} />
+                    {t('Tour Type', 'نوع الرحلة')}
+                  </span>
+                  <select
+                    className="form-select"
+                    value={heroCat}
+                    onChange={(e) => setHeroCat(e.target.value)}
+                  >
+                    <option value="">{t('Any Experience Style', 'جميع أنواع الرحلات')}</option>
+                    {(data?.categories || []).map((c) => (
+                      <option key={c.id} value={c.slug}>{pick(c, 'name')}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="col-lg-3 d-grid">
+                  <button type="submit" className="btn-sm-primary py-3">
+                    <i className="bi bi-search" />
+                    <span>{t('Search Tours', 'ابحث عن رحلتك')}</span>
+                  </button>
+                </div>
+              </div>
+            </form>
           </div>
         </div>
       </section>
