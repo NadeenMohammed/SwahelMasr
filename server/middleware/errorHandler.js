@@ -15,6 +15,14 @@ export function errorHandler(err, req, res, _next) {
     });
   }
 
+  // Prisma connection / auth errors
+  if (err?.code === 'P1000') {
+    return res.status(503).json({ error: 'Database authentication failed. Check DATABASE_URL credentials.' });
+  }
+  if (err?.code === 'P1001' || err?.code === 'P1002') {
+    return res.status(503).json({ error: 'Database is waking up or unreachable. Please retry in a moment.' });
+  }
+
   // Prisma known request errors
   if (err?.code === 'P2002') {
     return res.status(409).json({

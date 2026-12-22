@@ -13,6 +13,13 @@ const COOKIE_OPTIONS = {
 
 export async function login(req, res, next) {
   try {
+    if (!process.env.JWT_SECRET) {
+      return res.status(500).json({ error: 'Server configuration error: JWT_SECRET is missing.' });
+    }
+    if (!process.env.DATABASE_URL) {
+      return res.status(500).json({ error: 'Server configuration error: DATABASE_URL is missing.' });
+    }
+
     const { email, password } = loginSchema.parse(req.body);
 
     const admin = await prisma.admin.findUnique({
