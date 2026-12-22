@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { api, FALLBACK_IMAGE } from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
 import { useSiteSettings } from '../context/SiteSettingsContext';
@@ -9,7 +9,6 @@ import globe3d from '../assets/globe-3d.jpg';
 import { LoadingState, SeoHead } from '../components/UiStates';
 
 export default function HomePage() {
-  const navigate = useNavigate();
   const { isAr, t, pick, lang } = useLanguage();
   const { settings } = useSiteSettings();
   const { notify } = useToast();
@@ -21,17 +20,6 @@ export default function HomePage() {
   const [dbOffline, setDbOffline] = useState(false);
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [submittingNews, setSubmittingNews] = useState(false);
-  const [heroDest, setHeroDest] = useState('');
-  const [heroCat, setHeroCat] = useState('');
-
-  const handleHeroSearch = (e) => {
-    e.preventDefault();
-    const params = new URLSearchParams();
-    if (heroDest) params.set('destination', heroDest);
-    if (heroCat) params.set('category', heroCat);
-    const qs = params.toString();
-    navigate(qs ? `/tours?${qs}` : '/tours');
-  };
 
   const loadHome = async () => {
     setLoading(true);
@@ -132,124 +120,85 @@ export default function HomePage() {
         description={isAr ? settings.seoDescAr : settings.seoDescEn}
       />
 
-      {/* 1. REDESIGNED EDITORIAL HERO WITH LIVE TRIP SEARCH BAR */}
-      <section className="sm-hero-frame">
-        <div className="sm-hero-card">
+      {/* 1. SIGNATURE MISTY FADE HERO WITH EGYPT FLAG & 3 FLOATING DESTINATIONS */}
+      <section className="sm-hero-mist">
+        <div className="sm-hero-mist-bg-wrap">
           <img
             src={heroImg}
-            alt="Sawahel Masr — Designing Egypt's most exceptional journeys"
-            className="sm-hero-bg"
+            alt="Sawahel Masr — Discover the Timeless Beauty of Egypt"
+            className="sm-hero-mist-img"
           />
-          <div className="sm-hero-overlay" />
+          <div className="sm-hero-mist-fade" aria-hidden="true" />
 
-          <div className="sm-hero-inner">
-            <div className="row align-items-end g-4">
-              <div className="col-lg-8">
-                <span className="sm-hero-eyebrow">
-                  {t('Sawahel Masr • Egypt', 'سواحل مصر • وكالة سفر مستقلة')}
-                </span>
+          {/* Circular Egypt Flag Badge */}
+          <div className="sm-hero-flag-ring" aria-label="Egypt">
+            <svg width="100%" height="100%" viewBox="0 0 60 60" className="rounded-circle" xmlns="http://www.w3.org/2000/svg">
+              <rect x="0" y="0" width="60" height="20" fill="#CE1126" />
+              <rect x="0" y="20" width="60" height="20" fill="#FFFFFF" />
+              <rect x="0" y="40" width="60" height="20" fill="#111111" />
+              <path d="M27 25H33L31.5 34H28.5L27 25Z" fill="#C6A15B" />
+              <circle cx="30" cy="24" r="2.2" fill="#C6A15B" />
+            </svg>
+          </div>
 
-                <h1 className="sm-hero-title">
-                  {pick(data?.settings || settings, 'heroTitle') ||
-                    t(
-                      "Designing Egypt's most exceptional journeys",
-                      'نصمم أروع الرحلات الاستثنائية في مصر'
-                    )}
-                </h1>
+          <div className="sm-hero-pop-label">
+            {t('Popular', 'أشهر')}
+            <br />
+            {t('Destinations', 'الوجهات')}
+          </div>
 
-                <p className="sm-hero-lead">
-                  {pick(data?.settings || settings, 'heroSubtitle') ||
-                    t(
-                      'From Mediterranean shores and Red Sea coral reefs to timeless Nile temples and serene desert oases — crafted with quiet luxury.',
-                      'من سواحل المتوسط والبحر الأحمر الفيروزية إلى معابد النيل الخالدة وواحات الصحراء الهادئة.'
-                    )}
-                </p>
+          {/* 3 Floating Destination Cards (Center Larger) */}
+          <div className="sm-hero-trio">
+            {(
+              data?.featuredDestinations?.length >= 3
+                ? data.featuredDestinations.slice(0, 3)
+                : [
+                    { id: 'd1', slug: 'cairo-giza', nameEn: 'Cairo', nameAr: 'القاهرة', featuredImage: 'https://images.unsplash.com/photo-1539650116574-8efeb43e2750?auto=format&fit=crop&w=600&q=80' },
+                    { id: 'd2', slug: 'luxor', nameEn: 'Luxor', nameAr: 'الأقصر', featuredImage: 'https://images.unsplash.com/photo-1553913861-c0fddf2619ee?auto=format&fit=crop&w=600&q=80' },
+                    { id: 'd3', slug: 'siwa-oasis', nameEn: 'Siwa', nameAr: 'سيوة', featuredImage: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=600&q=80' },
+                  ]
+            ).map((dest, idx) => (
+              <Link
+                key={dest.id}
+                to={`/destinations/${dest.slug}`}
+                className={`sm-hero-trio-card ${idx === 1 ? 'is-center' : ''}`}
+              >
+                <img
+                  src={dest.featuredImage || FALLBACK_IMAGE}
+                  alt={pick(dest, 'name')}
+                  onError={(e) => {
+                    e.currentTarget.src = FALLBACK_IMAGE;
+                  }}
+                />
+                <span className="sm-hero-trio-name">{pick(dest, 'name')}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
 
-                <div className="d-flex flex-wrap gap-3">
-                  <Link to="/tours" className="btn-sm-gold px-4 py-2">
-                    <span>{t('Explore Journeys', 'استكشف الرحلات')}</span>
-                    <i className={`bi ${isAr ? 'bi-arrow-left' : 'bi-arrow-right'}`} />
-                  </Link>
-                  <Link to="/plan-your-trip" className="btn-sm-outline-light px-4 py-2">
-                    {t('Plan Your Trip', 'خطط لرحلتك')}
-                  </Link>
-                </div>
-              </div>
-
-              {data?.counts && (
-                <div className="col-lg-4 d-none d-lg-flex justify-content-end">
-                  <div
-                    className="rounded-4 px-4 py-3 d-flex gap-4 text-center"
-                    style={{
-                      backgroundColor: 'rgba(16, 42, 67, 0.56)',
-                      backdropFilter: 'blur(10px)',
-                      border: '1px solid rgba(217, 188, 130, 0.28)',
-                    }}
-                  >
-                    <div>
-                      <div className="h3 text-white mb-0 font-display">{data.counts.tours}+</div>
-                      <div style={{ fontSize: '0.7rem', color: 'var(--color-gold-light)' }}>{t('Tours', 'رحلة')}</div>
-                    </div>
-                    <div style={{ width: 1, background: 'rgba(255,255,255,0.18)' }} />
-                    <div>
-                      <div className="h3 text-white mb-0 font-display">{data.counts.destinations}</div>
-                      <div style={{ fontSize: '0.7rem', color: 'var(--color-gold-light)' }}>{t('Regions', 'وجهة')}</div>
-                    </div>
-                    <div style={{ width: 1, background: 'rgba(255,255,255,0.18)' }} />
-                    <div>
-                      <div className="h3 text-white mb-0 font-display">{data.counts.categories}</div>
-                      <div style={{ fontSize: '0.7rem', color: 'var(--color-gold-light)' }}>{t('Styles', 'نمط')}</div>
-                    </div>
-                  </div>
-                </div>
+        {/* Crisp Centered Editorial Title, Subtitle & Dual Pill Buttons */}
+        <div className="sm-hero-mist-copy">
+          <h1 className="sm-hero-mist-title">
+            {pick(data?.settings || settings, 'heroTitle') ||
+              t(
+                'Discover the Timeless Beauty of Egypt',
+                'اكتشف الجمال الخالد لمصر'
               )}
-            </div>
-
-            {/* Live Quick Trip Search Bar */}
-            <form onSubmit={handleHeroSearch} className="sm-hero-search-bar">
-              <div className="row g-2 align-items-center">
-                <div className="col-lg-4 sm-hero-search-divider">
-                  <span className="sm-hero-search-label">
-                    <i className="bi bi-geo-alt me-1 ms-1" style={{ color: 'var(--color-gold)' }} />
-                    {t('Destination', 'الوجهة')}
-                  </span>
-                  <select
-                    className="form-select"
-                    value={heroDest}
-                    onChange={(e) => setHeroDest(e.target.value)}
-                  >
-                    <option value="">{t('All Egypt Destinations', 'جميع وجهات مصر')}</option>
-                    {(data?.featuredDestinations || []).map((d) => (
-                      <option key={d.id} value={d.slug}>{pick(d, 'name')}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="col-lg-5 sm-hero-search-divider">
-                  <span className="sm-hero-search-label">
-                    <i className="bi bi-compass me-1 ms-1" style={{ color: 'var(--color-gold)' }} />
-                    {t('Tour Type', 'نوع الرحلة')}
-                  </span>
-                  <select
-                    className="form-select"
-                    value={heroCat}
-                    onChange={(e) => setHeroCat(e.target.value)}
-                  >
-                    <option value="">{t('Any Experience Style', 'جميع أنواع الرحلات')}</option>
-                    {(data?.categories || []).map((c) => (
-                      <option key={c.id} value={c.slug}>{pick(c, 'name')}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="col-lg-3 d-grid">
-                  <button type="submit" className="btn-sm-primary py-3">
-                    <i className="bi bi-search" />
-                    <span>{t('Search Tours', 'ابحث عن رحلتك')}</span>
-                  </button>
-                </div>
-              </div>
-            </form>
+          </h1>
+          <p className="sm-hero-mist-sub">
+            {pick(data?.settings || settings, 'heroSubtitle') ||
+              t(
+                'Explore curated destinations, plan your perfect trip, and uncover the wonders of Egypt’s coasts and heritage in just one click.',
+                'استكشف أجمل الوجهات المختارة وخطط لرحلتك المثالية عبر سواحل مصر ونيلها وتراثها الخالد بكل سهولة.'
+              )}
+          </p>
+          <div className="d-flex flex-wrap gap-3 justify-content-center">
+            <Link to="/destinations" className="btn-sm-primary px-4 py-2">
+              {t('Explore Destinations', 'استكشف الوجهات')}
+            </Link>
+            <Link to="/plan-your-trip" className="btn-sm-outline px-4 py-2">
+              {t('Plan My Trip', 'خطط لرحلتي')}
+            </Link>
           </div>
         </div>
       </section>
