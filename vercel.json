@@ -1,6 +1,7 @@
 {
   "version": 2,
-  "buildCommand": "npm run install:all && npm run vercel-build",
+  "installCommand": "npm install && npm --prefix client install",
+  "buildCommand": "npx prisma generate && npm --prefix client run build",
   "outputDirectory": "client/dist",
   "framework": null,
   "functions": {
