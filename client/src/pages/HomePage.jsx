@@ -20,6 +20,8 @@ export default function HomePage() {
   const [dbOffline, setDbOffline] = useState(false);
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [submittingNews, setSubmittingNews] = useState(false);
+  const [heroSlideIdx, setHeroSlideIdx] = useState(1);
+  const [heroPaused, setHeroPaused] = useState(false);
 
   const loadHome = async () => {
     setLoading(true);
@@ -58,11 +60,33 @@ export default function HomePage() {
     }
   };
 
-  // Architectural luxury coastal/resort Egypt aesthetic
   const heroImg =
     data?.settings?.heroImageUrl ||
     settings.heroImageUrl ||
     'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=1900&q=85';
+
+  const heroSlides =
+    data?.featuredDestinations?.length >= 3
+      ? data.featuredDestinations
+      : [
+          { id: 'd1', slug: 'cairo-giza', nameEn: 'Cairo & Giza', nameAr: 'القاهرة والجيزة', featuredImage: heroImg },
+          { id: 'd2', slug: 'luxor', nameEn: 'Luxor', nameAr: 'الأقصر', featuredImage: 'https://images.unsplash.com/photo-1553913861-c0fddf2619ee?auto=format&fit=crop&w=1600&q=85' },
+          { id: 'd3', slug: 'siwa-oasis', nameEn: 'Siwa Oasis', nameAr: 'واحة سيوة', featuredImage: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1600&q=85' },
+        ];
+
+  const totalSlides = heroSlides.length;
+  const safeSlideIdx = ((heroSlideIdx % totalSlides) + totalSlides) % totalSlides;
+  const prevSlideIdx = (safeSlideIdx - 1 + totalSlides) % totalSlides;
+  const nextSlideIdx = (safeSlideIdx + 1) % totalSlides;
+
+  // Auto-advance every 6 seconds when not hovered
+  useEffect(() => {
+    if (heroPaused || totalSlides <= 1) return undefined;
+    const timer = setInterval(() => {
+      setHeroSlideIdx((prev) => (prev + 1) % totalSlides);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, [heroPaused, totalSlides]);
 
   const pressMarks = [
     { text: 'The Explorer', style: { fontFamily: 'var(--sm-font-serif)', fontStyle: 'italic', fontSize: '1.15rem' } },
@@ -120,14 +144,25 @@ export default function HomePage() {
         description={isAr ? settings.seoDescAr : settings.seoDescEn}
       />
 
-      {/* 1. SIGNATURE MISTY FADE HERO WITH EGYPT FLAG & 3 FLOATING DESTINATIONS */}
-      <section className="sm-hero-mist">
+      {/* 1. SIGNATURE MISTY FADE INTERACTIVE SLIDER HERO */}
+      <section
+        className="sm-hero-mist"
+        onMouseEnter={() => setHeroPaused(true)}
+        onMouseLeave={() => setHeroPaused(false)}
+      >
         <div className="sm-hero-mist-bg-wrap">
-          <img
-            src={heroImg}
-            alt="Sawahel Masr — Discover the Timeless Beauty of Egypt"
-            className="sm-hero-mist-img"
-          />
+          {/* Crossfading Full-Bleed Background Images */}
+          {heroSlides.map((slide, idx) => (
+            <img
+              key={slide.id}
+              src={slide.featuredImage || heroImg}
+              alt={pick(slide, 'name')}
+              className={`sm-hero-mist-img ${idx === safeSlideIdx ? 'is-active' : ''}`}
+              onError={(e) => {
+                e.currentTarget.src = FALLBACK_IMAGE;
+              }}
+            />
+          ))}
           <div className="sm-hero-mist-fade" aria-hidden="true" />
 
           {/* Circular Egypt Flag Badge */}
@@ -147,31 +182,86 @@ export default function HomePage() {
             {t('Destinations', 'الوجهات')}
           </div>
 
-          {/* 3 Floating Destination Cards (Center Larger) */}
-          <div className="sm-hero-trio">
-            {(
-              data?.featuredDestinations?.length >= 3
-                ? data.featuredDestinations.slice(0, 3)
-                : [
-                    { id: 'd1', slug: 'cairo-giza', nameEn: 'Cairo', nameAr: 'القاهرة', featuredImage: 'https://images.unsplash.com/photo-1539650116574-8efeb43e2750?auto=format&fit=crop&w=600&q=80' },
-                    { id: 'd2', slug: 'luxor', nameEn: 'Luxor', nameAr: 'الأقصر', featuredImage: 'https://images.unsplash.com/photo-1553913861-c0fddf2619ee?auto=format&fit=crop&w=600&q=80' },
-                    { id: 'd3', slug: 'siwa-oasis', nameEn: 'Siwa', nameAr: 'سيوة', featuredImage: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=600&q=80' },
-                  ]
-            ).map((dest, idx) => (
-              <Link
-                key={dest.id}
-                to={`/destinations/${dest.slug}`}
-                className={`sm-hero-trio-card ${idx === 1 ? 'is-center' : ''}`}
-              >
-                <img
-                  src={dest.featuredImage || FALLBACK_IMAGE}
-                  alt={pick(dest, 'name')}
-                  onError={(e) => {
-                    e.currentTarget.src = FALLBACK_IMAGE;
-                  }}
-                />
-                <span className="sm-hero-trio-name">{pick(dest, 'name')}</span>
-              </Link>
+          {/* 3 Interactive Floating Destination Cards (Click side cards to slide; click center to visit) */}
+          <div className="sm-hero-trio-wrap">
+            <button
+              type="button"
+              className="sm-hero-trio-arrow"
+              aria-label={t('Previous destination', 'الوجهة السابقة')}
+              onClick={() => setHeroSlideIdx(prevSlideIdx)}
+            >
+              <i className={`bi ${isAr ? 'bi-chevron-right' : 'bi-chevron-left'}`} />
+            </button>
+
+            <div className="sm-hero-trio">
+              {[
+                { idx: prevSlideIdx, isCenter: false },
+                { idx: safeSlideIdx, isCenter: true },
+                { idx: nextSlideIdx, isCenter: false },
+              ].map(({ idx, isCenter }) => {
+                const dest = heroSlides[idx];
+                if (isCenter) {
+                  return (
+                    <Link
+                      key={`center-${dest.id}`}
+                      to={`/destinations/${dest.slug}`}
+                      className="sm-hero-trio-card is-center"
+                      title={t(`Explore ${dest.nameEn}`, `استكشف ${dest.nameAr}`)}
+                    >
+                      <img
+                        src={dest.featuredImage || FALLBACK_IMAGE}
+                        alt={pick(dest, 'name')}
+                        onError={(e) => {
+                          e.currentTarget.src = FALLBACK_IMAGE;
+                        }}
+                      />
+                      <span className="sm-hero-trio-name">{pick(dest, 'name')}</span>
+                    </Link>
+                  );
+                }
+                return (
+                  <button
+                    key={`side-${dest.id}`}
+                    type="button"
+                    className="sm-hero-trio-card"
+                    onClick={() => setHeroSlideIdx(idx)}
+                    aria-label={pick(dest, 'name')}
+                  >
+                    <img
+                      src={dest.featuredImage || FALLBACK_IMAGE}
+                      alt={pick(dest, 'name')}
+                      onError={(e) => {
+                        e.currentTarget.src = FALLBACK_IMAGE;
+                      }}
+                    />
+                    <span className="sm-hero-trio-name">{pick(dest, 'name')}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              className="sm-hero-trio-arrow"
+              aria-label={t('Next destination', 'الوجهة التالية')}
+              onClick={() => setHeroSlideIdx(nextSlideIdx)}
+            >
+              <i className={`bi ${isAr ? 'bi-chevron-left' : 'bi-chevron-right'}`} />
+            </button>
+          </div>
+
+          {/* Slide indicator dots */}
+          <div className="sm-hero-dots" role="tablist" aria-label="Destination slides">
+            {heroSlides.map((s, idx) => (
+              <button
+                key={`dot-${s.id}`}
+                type="button"
+                role="tab"
+                aria-selected={idx === safeSlideIdx}
+                aria-label={pick(s, 'name')}
+                className={`sm-hero-dot ${idx === safeSlideIdx ? 'is-active' : ''}`}
+                onClick={() => setHeroSlideIdx(idx)}
+              />
             ))}
           </div>
         </div>
