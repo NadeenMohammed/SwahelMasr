@@ -65,6 +65,7 @@ export async function uploadImageToBlob(file, folder = 'tours', publicBaseUrl = 
       console.error('[Storage Service] Vercel Blob upload failed:', blobErr);
       const err = new Error(`Cloud upload failed: ${blobErr?.message || 'Check BLOB_READ_WRITE_TOKEN in Vercel.'}`);
       err.status = 502;
+      err.expose = true;
       throw err;
     }
   }
@@ -75,6 +76,7 @@ export async function uploadImageToBlob(file, folder = 'tours', publicBaseUrl = 
       'Cloud storage is not configured on Vercel. Set BLOB_READ_WRITE_TOKEN in Vercel Environment Variables and redeploy.'
     );
     err.status = 503;
+    err.expose = true;
     throw err;
   }
 
@@ -90,6 +92,7 @@ export async function uploadImageToBlob(file, folder = 'tours', publicBaseUrl = 
       'Local upload storage is unavailable. Configure BLOB_READ_WRITE_TOKEN or paste a hosted image URL.'
     );
     err.status = 503;
+    err.expose = true;
     throw err;
   }
 

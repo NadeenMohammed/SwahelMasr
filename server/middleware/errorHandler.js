@@ -40,12 +40,12 @@ export function errorHandler(err, req, res, _next) {
   }
 
   if (err?.code === 'LIMIT_FILE_SIZE') {
-    return res.status(400).json({ error: 'File size exceeds the 5MB maximum limit.' });
+    return res.status(400).json({ error: 'File size exceeds the 4MB maximum limit.' });
   }
 
   const status = err.status || err.statusCode || 500;
   const message =
-    status >= 500 && process.env.NODE_ENV === 'production'
+    status >= 500 && process.env.NODE_ENV === 'production' && !err.expose
       ? 'An unexpected server error occurred.'
       : err.message || 'An unexpected error occurred.';
 
