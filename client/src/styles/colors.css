@@ -1,0 +1,43 @@
+/* =====================================================================
+   SAWAHEL MASR | سواحل مصر — LOCKED GLOBAL BRAND COLOR SYSTEM
+   DO NOT CHANGE THESE VALUES OR INTRODUCE UNRELATED BRAND COLORS.
+   ===================================================================== */
+
+:root {
+  /* Approved Permanent Palette */
+  --color-primary: #102a43;
+  --color-primary-dark: #0b1f33;
+  --color-secondary: #183b56;
+  --color-gold: #c6a15b;
+  --color-gold-light: #d9bc82;
+  --color-gold-dark: #a6823e;
+  --color-background: #f7f3eb;
+  --color-surface: #ffffff;
+  --color-text: #243447;
+  --color-muted: #718096;
+  --color-border: #e6dfd3;
+
+  /* Backward-compatible semantic aliases (strictly mapped above) */
+  --sm-emerald: var(--color-primary);
+  --sm-emerald-dark: var(--color-secondary);
+  --sm-emerald-deep: var(--color-primary-dark);
+  --sm-mint: var(--color-background);
+  --sm-mint-soft: var(--color-background);
+  --sm-obsidian: var(--color-primary);
+  --sm-charcoal: var(--color-secondary);
+  --sm-navy: var(--color-primary);
+  --sm-navy-soft: var(--color-secondary);
+  --sm-navy-deep: var(--color-primary-dark);
+  --sm-white: var(--color-surface);
+  --sm-ivory: var(--color-background);
+  --sm-cream: var(--color-background);
+  --sm-sand: var(--color-border);
+  --sm-border: var(--color-border);
+  --sm-brass: var(--color-gold);
+  --sm-brass-dark: var(--color-gold-dark);
+  --sm-brass-light: var(--color-gold-light);
+  --sm-terracotta: var(--color-gold);
+  --sm-ink: var(--color-text);
+  --sm-muted: var(--color-muted);
+  --sm-press-grey: var(--color-muted);
+}

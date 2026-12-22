@@ -1,0 +1,355 @@
+// =====================================================
+// Sawahel Masr | سواحل مصر — Prisma MySQL Schema
+// =====================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  ADMIN
+  EDITOR
+}
+
+enum TourStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Admin {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         AdminRole @default(ADMIN)
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([email])
+}
+
+model Destination {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  nameEn        String
+  nameAr        String
+  regionEn      String?
+  regionAr      String?
+  taglineEn     String?
+  taglineAr     String?
+  descriptionEn String   @db.Text
+  descriptionAr String   @db.Text
+  featuredImage String
+  gallery       Json?    // Array of image URLs
+  bestSeasonEn  String?
+  bestSeasonAr  String?
+  isFeatured    Boolean  @default(false)
+  sortOrder     Int      @default(0)
+  seoTitleEn    String?
+  seoTitleAr    String?
+  seoDescEn     String?  @db.Text
+  seoDescAr     String?  @db.Text
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  tours Tour[]
+
+  @@index([slug])
+  @@index([isFeatured, sortOrder])
+}
+
+model TourCategory {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  nameEn        String
+  nameAr        String
+  descriptionEn String?  @db.Text
+  descriptionAr String?  @db.Text
+  icon          String?  // Bootstrap icon name e.g. "bi-compass"
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  tours Tour[]
+
+  @@index([slug])
+}
+
+model Tour {
+  id                String     @id @default(cuid())
+  slug              String     @unique
+  titleEn           String
+  titleAr           String
+  destinationId     String
+  categoryId        String
+  shortDescEn       String     @db.Text
+  shortDescAr       String     @db.Text
+  fullDescEn        String     @db.LongText
+  fullDescAr        String     @db.LongText
+  featuredImage     String
+  durationDays      Int        @default(1)
+  durationLabelEn   String
+  durationLabelAr   String
+  price             Decimal    @db.Decimal(10, 2)
+  salePrice         Decimal?   @db.Decimal(10, 2)
+  childPriceRatio   Decimal    @default(0.50) @db.Decimal(3, 2)
+  currency          String     @default("USD")
+  includedEn        Json       // string[]
+  includedAr        Json       // string[]
+  excludedEn        Json       // string[]
+  excludedAr        Json       // string[]
+  importantInfoEn   String?    @db.Text
+  importantInfoAr   String?    @db.Text
+  meetingPointEn    String?
+  meetingPointAr    String?
+  availableDates    Json?      // string[] ISO dates (configurable demo schedule)
+  maxGuests         Int        @default(12)
+  isDemoAvailability Boolean   @default(true)
+  status            TourStatus @default(PUBLISHED)
+  isFeatured        Boolean    @default(false)
+  seoTitleEn        String?
+  seoTitleAr        String?
+  seoDescEn         String?    @db.Text
+  seoDescAr         String?    @db.Text
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  destination Destination @relation(fields: [destinationId], references: [id], onDelete: Restrict)
+  category    TourCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  images      TourImage[]
+  itinerary   Itinerary[]
+  bookings    Booking[]
+  reviews     Review[]
+
+  @@index([slug])
+  @@index([destinationId])
+  @@index([categoryId])
+  @@index([status, isFeatured])
+  @@index([price])
+}
+
+model TourImage {
+  id        String   @id @default(cuid())
+  tourId    String
+  url       String
+  altEn     String?
+  altAr     String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  tour Tour @relation(fields: [tourId], references: [id], onDelete: Cascade)
+
+  @@index([tourId, sortOrder])
+}
+
+model Itinerary {
+  id            String   @id @default(cuid())
+  tourId        String
+  dayNumber     Int
+  titleEn       String
+  titleAr       String
+  descriptionEn String   @db.Text
+  descriptionAr String   @db.Text
+  mealsEn       String?
+  mealsAr       String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  tour Tour @relation(fields: [tourId], references: [id], onDelete: Cascade)
+
+  @@unique([tourId, dayNumber])
+  @@index([tourId, dayNumber])
+}
+
+model Customer {
+  id        String   @id @default(cuid())
+  fullName  String
+  email     String   @unique
+  phone     String
+  country   String
+  notes     String?  @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bookings Booking[]
+
+  @@index([email])
+}
+
+model Booking {
+  id               String        @id @default(cuid())
+  bookingRef       String        @unique
+  tourId           String
+  customerId       String
+  customerName     String
+  customerEmail    String
+  customerPhone    String
+  customerCountry  String
+  adults           Int           @default(1)
+  children         Int           @default(0)
+  travelDate       DateTime
+  unitPrice        Decimal       @db.Decimal(10, 2)
+  totalPrice       Decimal       @db.Decimal(10, 2)
+  currency         String        @default("USD")
+  specialRequests  String?       @db.Text
+  internalNotes    String?       @db.Text
+  language         String        @default("en")
+  status           BookingStatus @default(PENDING)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  tour     Tour     @relation(fields: [tourId], references: [id], onDelete: Restrict)
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+
+  @@index([bookingRef])
+  @@index([tourId])
+  @@index([customerId])
+  @@index([status])
+  @@index([travelDate])
+  @@index([createdAt])
+}
+
+model Review {
+  id           String       @id @default(cuid())
+  tourId       String
+  authorName   String
+  authorCountry String?
+  rating       Int          // 1..5
+  commentEn    String       @db.Text
+  commentAr    String?      @db.Text
+  status       ReviewStatus @default(PENDING)
+  isFeatured   Boolean      @default(false)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  tour Tour @relation(fields: [tourId], references: [id], onDelete: Cascade)
+
+  @@index([tourId, status])
+  @@index([isFeatured, status])
+}
+
+model BlogPost {
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  titleEn       String
+  titleAr       String
+  excerptEn     String    @db.Text
+  excerptAr     String    @db.Text
+  contentEn     String    @db.LongText
+  contentAr     String    @db.LongText
+  featuredImage String
+  categoryEn    String    @default("Travel Guide")
+  categoryAr    String    @default("دليل السفر")
+  authorName    String    @default("Sawahel Masr Editorial")
+  readTimeMin   Int       @default(5)
+  isPublished   Boolean   @default(true)
+  isFeatured    Boolean   @default(false)
+  publishedAt   DateTime? @default(now())
+  seoTitleEn    String?
+  seoTitleAr    String?
+  seoDescEn     String?   @db.Text
+  seoDescAr     String?   @db.Text
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([slug])
+  @@index([isPublished, publishedAt])
+}
+
+model FAQ {
+  id         String   @id @default(cuid())
+  categoryEn String   @default("General")
+  categoryAr String   @default("عام")
+  questionEn String   @db.Text
+  questionAr String   @db.Text
+  answerEn   String   @db.Text
+  answerAr   String   @db.Text
+  sortOrder  Int      @default(0)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  fullName  String
+  email     String
+  phone     String?
+  subject   String
+  message   String   @db.Text
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([isRead, createdAt])
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  language  String   @default("en")
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model WebsiteSettings {
+  id                  Int      @id @default(1)
+  siteNameEn          String   @default("Sawahel Masr")
+  siteNameAr          String   @default("سواحل مصر")
+  taglineEn           String   @default("Curated Journeys Across Egypt's Coasts & Wonders")
+  taglineAr           String   @default("رحلات استثنائية عبر سواحل مصر ومعالمها الخالدة")
+  logoUrl             String?
+  themeColors         Json?    // Optional custom global CSS color overrides
+  email               String   @default("bookings@sawahelmasr.com")
+  phone               String   @default("+20 2 0000 0000")
+  whatsapp            String   @default("+201000000000")
+  addressEn           String   @default("Zamalek, Cairo, Egypt")
+  addressAr           String   @default("الزمالك، القاهرة، مصر")
+  defaultCurrency     String   @default("USD")
+  googleMapsEmbedUrl  String?  @db.Text
+  instagramUrl        String?
+  facebookUrl         String?
+  tiktokUrl           String?
+  youtubeUrl          String?
+  heroTitleEn         String?
+  heroTitleAr         String?
+  heroSubtitleEn      String?  @db.Text
+  heroSubtitleAr      String?  @db.Text
+  heroImageUrl        String?
+  aboutStoryEn        String?  @db.LongText
+  aboutStoryAr        String?  @db.LongText
+  aboutMissionEn      String?  @db.Text
+  aboutMissionAr      String?  @db.Text
+  aboutVisionEn       String?  @db.Text
+  aboutVisionAr       String?  @db.Text
+  seoTitleEn          String   @default("Sawahel Masr | سواحل مصر — Premium Egyptian Travel Agency")
+  seoTitleAr          String   @default("سواحل مصر | Sawahel Masr — وكالة سفر مصرية فاخرة")
+  seoDescEn           String?  @db.Text
+  seoDescAr           String?  @db.Text
+  copyrightEn         String   @default("© 2026 Sawahel Masr. All rights reserved.")
+  copyrightAr         String   @default("© 2026 سواحل مصر. جميع الحقوق محفوظة.")
+  updatedAt           DateTime @updatedAt
+}
