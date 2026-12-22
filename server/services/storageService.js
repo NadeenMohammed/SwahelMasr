@@ -46,12 +46,17 @@ export async function uploadImageToBlob(file, folder = 'tours', publicBaseUrl = 
   const relativeKey = `${safeFolder}/${filename}`;
 
   // Production / Cloud path: Vercel Blob
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
+  const rawBlobToken = (process.env.BLOB_READ_WRITE_TOKEN || '')
+    .trim()
+    .replace(/^["']|["']$/g, '')
+    .trim();
+
+  if (rawBlobToken) {
     try {
       const blob = await put(relativeKey, file.buffer, {
         access: 'public',
         contentType: file.mimetype,
-        token: process.env.BLOB_READ_WRITE_TOKEN.trim(),
+        token: rawBlobToken,
       });
 
       return {
